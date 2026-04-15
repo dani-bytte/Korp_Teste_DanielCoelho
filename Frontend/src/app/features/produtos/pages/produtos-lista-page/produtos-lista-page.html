@@ -1,0 +1,49 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Produtos</h1>
+      <p>Cadastro e consulta de produtos do estoque.</p>
+    </div>
+
+    <a class="btn" routerLink="/produtos/novo">Cadastrar produto</a>
+  </header>
+
+  @if (sucessoMensagem(); as sucessoMensagem) {
+    <p class="feedback feedback-success" role="status" aria-live="polite">{{ sucessoMensagem }}</p>
+  }
+
+  @if (loading()) {
+    <p class="feedback" role="status" aria-live="polite">Carregando produtos...</p>
+  } @else if (erroMensagem(); as erroMensagem) {
+    <div class="feedback feedback-error" role="alert">
+      <p>{{ erroMensagem }}</p>
+      <button type="button" class="btn-secondary" (click)="recarregarProdutos()">Tentar novamente</button>
+    </div>
+  } @else if (produtos().length === 0) {
+    <p class="feedback">Nenhum produto cadastrado ainda.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <caption class="sr-only">
+          Lista de produtos cadastrados
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Codigo</th>
+            <th scope="col">Descricao</th>
+            <th scope="col" class="saldo-col">Saldo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (produto of produtos(); track produto.id) {
+            <tr>
+              <td>{{ produto.codigo }}</td>
+              <td>{{ produto.descricao }}</td>
+              <td class="saldo-col">{{ produto.saldo }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,57 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Notas fiscais</h1>
+      <p>Controle de emissao e impressao de notas.</p>
+    </div>
+
+    <a class="btn" routerLink="/notas-fiscais/nova">Nova nota fiscal</a>
+  </header>
+
+  @if (loading()) {
+    <p class="feedback" role="status" aria-live="polite">Carregando notas fiscais...</p>
+  } @else if (erroMensagem(); as erroMensagem) {
+    <div class="feedback feedback-error" role="alert">
+      <p>{{ erroMensagem }}</p>
+      <button type="button" class="btn-secondary" (click)="recarregarNotas()">Tentar novamente</button>
+    </div>
+  } @else if (notasFiscais().length === 0) {
+    <p class="feedback">Nenhuma nota fiscal encontrada.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <caption class="sr-only">
+          Lista de notas fiscais cadastradas
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Numero</th>
+            <th scope="col">Status</th>
+            <th scope="col">Criada em</th>
+            <th scope="col" class="actions-col">Acoes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (notaFiscal of notasFiscais(); track notaFiscal.id) {
+            <tr>
+              <td>#{{ notaFiscal.numero }}</td>
+              <td>
+                <span
+                  class="status-chip"
+                  [class.status-open]="notaFiscal.status === 'ABERTA'"
+                  [class.status-closed]="notaFiscal.status === 'FECHADA'"
+                >
+                  {{ notaFiscal.status }}
+                </span>
+              </td>
+              <td>{{ notaFiscal.criado_em | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="actions-col">
+                <a class="link-inline" [routerLink]="['/notas-fiscais', notaFiscal.id]">Ver detalhe</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

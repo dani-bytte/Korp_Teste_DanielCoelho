@@ -1,0 +1,46 @@
+:root {
+  --surface-0: #f7f9fd;
+  --surface-1: #ffffff;
+  --surface-accent: #eef3ff;
+  --border-color: #d9e2f1;
+  --text-strong: #132241;
+  --text-muted: #4d5f82;
+  --focus-color: #1f5fcc;
+  --brand-primary: #17479d;
+  --brand-primary-soft: #dbe7fb;
+  --error-bg: #ffe9eb;
+  --error-text: #8c1321;
+  --success-bg: #e6f7ed;
+  --success-text: #0d6a34;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: 'Public Sans', 'Segoe UI', 'Trebuchet MS', sans-serif;
+  background-color: var(--surface-0);
+  background-image:
+    radial-gradient(circle at 0 0, #e4ecff 0, transparent 50%),
+    radial-gradient(circle at 100% 100%, #dce8f8 0, transparent 45%);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}

@@ -1,0 +1,78 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Nova nota fiscal</h1>
+      <p>Selecione os produtos e quantidades para iniciar uma nota em status ABERTA.</p>
+    </div>
+
+    <a class="back-link" routerLink="/notas-fiscais">Voltar para notas</a>
+  </header>
+
+  @if (erroMensagem(); as erroMensagem) {
+    <p class="feedback feedback-error" role="alert">{{ erroMensagem }}</p>
+  }
+
+  @if (carregandoProdutos()) {
+    <p class="feedback" role="status">Carregando produtos...</p>
+  } @else if (falhaCarregamentoProdutos()) {
+    <p class="feedback">Nao foi possivel carregar produtos no momento.</p>
+    <button type="button" class="btn-secondary" (click)="tentarCarregarProdutos()">Tentar novamente</button>
+  } @else if (produtos().length === 0) {
+    <p class="feedback">
+      Nao ha produtos cadastrados no estoque. Cadastre produtos antes de criar uma nota fiscal.
+    </p>
+    <a class="btn-secondary" routerLink="/produtos/novo">Ir para cadastro de produtos</a>
+  } @else {
+    <form [formGroup]="itemForm" (ngSubmit)="adicionarItem()" novalidate>
+      <div class="field">
+        <label for="produtoId">Produto</label>
+        <select id="produtoId" formControlName="produtoId">
+          @for (produto of produtos(); track produto.id) {
+            <option [value]="produto.id">{{ produto.codigo }} - {{ produto.descricao }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field field-sm">
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" min="1" step="1" formControlName="quantidade" />
+        @if (hasQuantidadeError()) {
+          <p class="field-error">Informe uma quantidade valida maior que zero.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn-secondary">Adicionar item</button>
+    </form>
+
+    <section class="card" aria-live="polite">
+      <header class="card-header">
+        <h2>Itens selecionados</h2>
+        <p>Total de unidades: {{ totalItens() }}</p>
+      </header>
+
+      @if (itensSelecionados().length === 0) {
+        <p class="feedback">Nenhum item adicionado.</p>
+      } @else {
+        <ul class="itens-lista">
+          @for (item of itensSelecionados(); track item.produtoId) {
+            <li>
+              <div>
+                <strong>{{ item.codigoProduto }}</strong>
+                <p>{{ item.descricaoProduto }} - Qtd: {{ item.quantidade }}</p>
+              </div>
+              <button type="button" class="link-button" (click)="removerItem(item.produtoId)">Remover</button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <button type="button" class="btn" [disabled]="salvando()" (click)="criarNotaFiscal()">
+      @if (salvando()) {
+        Criando nota...
+      } @else {
+        Criar nota fiscal
+      }
+    </button>
+  }
+</section>

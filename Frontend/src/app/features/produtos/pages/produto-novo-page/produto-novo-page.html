@@ -1,0 +1,74 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Novo produto</h1>
+      <p>Preencha os campos para cadastrar um produto no estoque.</p>
+    </div>
+
+    <a class="back-link" routerLink="/produtos">Voltar para listagem</a>
+  </header>
+
+  @if (erroFormulario(); as erroFormulario) {
+    <p class="feedback feedback-error" role="alert">{{ erroFormulario }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field">
+      <label for="codigo">Codigo</label>
+      <input
+        id="codigo"
+        type="text"
+        formControlName="codigo"
+        maxlength="50"
+        autocomplete="off"
+        [attr.aria-invalid]="hasError('codigo')"
+      />
+      @if (firstError('codigo'); as codigoError) {
+        <p class="field-error">{{ codigoError }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="descricao">Descricao</label>
+      <input
+        id="descricao"
+        type="text"
+        formControlName="descricao"
+        maxlength="255"
+        autocomplete="off"
+        [attr.aria-invalid]="hasError('descricao')"
+      />
+      @if (firstError('descricao'); as descricaoError) {
+        <p class="field-error">{{ descricaoError }}</p>
+      }
+    </div>
+
+    <div class="field field-sm">
+      <label for="saldo">Saldo inicial</label>
+      <input
+        id="saldo"
+        type="number"
+        formControlName="saldo"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        [attr.aria-invalid]="hasError('saldo')"
+      />
+      @if (firstError('saldo'); as saldoError) {
+        <p class="field-error">{{ saldoError }}</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" [disabled]="enviando()">
+        @if (enviando()) {
+          Salvando...
+        } @else {
+          Cadastrar produto
+        }
+      </button>
+
+      <a class="btn-secondary" routerLink="/produtos">Cancelar</a>
+    </div>
+  </form>
+</section>

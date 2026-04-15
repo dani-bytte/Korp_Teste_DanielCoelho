@@ -1,0 +1,145 @@
+.page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+p {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+}
+
+.btn,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  border-color: var(--border-color);
+  color: var(--text-strong);
+}
+
+.feedback {
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  padding: 0.85rem;
+  background: var(--surface-1);
+  color: var(--text-strong);
+}
+
+.feedback-error {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+  border-color: #f0aab2;
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  background: var(--surface-1);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+thead th {
+  background: var(--surface-accent);
+  color: var(--text-strong);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.18rem 0.58rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.status-open {
+  background: #e8f2ff;
+  color: #15438d;
+}
+
+.status-closed {
+  background: #e5f6ec;
+  color: #0f6634;
+}
+
+.actions-col {
+  width: 140px;
+}
+
+.link-inline {
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .page-header,
+  .feedback-error {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,116 @@
+<section class="page">
+  <header class="page-header">
+    <a class="back-link" routerLink="/notas-fiscais">Voltar para lista</a>
+  </header>
+
+  @if (erroMensagem(); as erroMensagem) {
+    <p class="feedback feedback-error" role="alert">{{ erroMensagem }}</p>
+  }
+
+  @if (sucessoMensagem(); as sucessoMensagem) {
+    <p class="feedback feedback-success" role="status">{{ sucessoMensagem }}</p>
+  }
+
+  @if (carregandoDetalhe()) {
+    <p class="feedback" role="status">Carregando detalhes da nota fiscal...</p>
+  } @else if (detalhe(); as detalhe) {
+    <section class="card">
+      <header class="nota-header">
+        <h1>Nota fiscal #{{ detalhe.notaFiscal.numero }}</h1>
+        <span
+          class="status-chip"
+          [class.status-open]="detalhe.notaFiscal.status === 'ABERTA'"
+          [class.status-closed]="detalhe.notaFiscal.status === 'FECHADA'"
+        >
+          {{ detalhe.notaFiscal.status }}
+        </span>
+      </header>
+
+      <p>Criada em: {{ detalhe.notaFiscal.criado_em | date: 'dd/MM/yyyy HH:mm' }}</p>
+      @if (detalhe.notaFiscal.impressa_em) {
+        <p>Impressa em: {{ detalhe.notaFiscal.impressa_em | date: 'dd/MM/yyyy HH:mm' }}</p>
+      }
+
+      <button type="button" class="btn" [disabled]="!podeImprimir()" (click)="imprimirNotaFiscal()">
+        @if (imprimindoNota()) {
+          Processando impressao...
+        } @else {
+          Imprimir nota fiscal
+        }
+      </button>
+      @if (detalhe.notaFiscal.status !== 'ABERTA') {
+        <p class="hint">A impressao so e permitida para notas em status ABERTA.</p>
+      }
+    </section>
+
+    <section class="card">
+      <header class="card-header">
+        <h2>Itens da nota</h2>
+        <p>{{ detalhe.itens.length }} item(ns)</p>
+      </header>
+
+      @if (detalhe.itens.length === 0) {
+        <p class="feedback">Nenhum item cadastrado.</p>
+      } @else {
+        <ul class="itens-lista">
+          @for (item of detalhe.itens; track item.id) {
+            <li>
+              <strong>{{ item.codigo_produto }}</strong>
+              <p>{{ item.descricao_produto }} - Qtd: {{ item.quantidade }}</p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Adicionar item</h2>
+
+      @if (detalhe.notaFiscal.status !== 'ABERTA') {
+        <p class="hint">A nota esta FECHADA. Nao e possivel adicionar novos itens.</p>
+      }
+
+      @if (carregandoProdutos()) {
+        <p class="feedback">Carregando produtos...</p>
+      } @else if (erroProdutosMensagem(); as erroProdutosMensagem) {
+        <p class="feedback feedback-error" role="alert">{{ erroProdutosMensagem }}</p>
+      } @else if (produtos().length === 0) {
+        <p class="feedback">Nenhum produto disponivel para adicionar.</p>
+      } @else {
+        <form [formGroup]="itemForm" (ngSubmit)="adicionarItem()" novalidate>
+          <div class="field">
+            <label for="produtoId">Produto</label>
+            <select id="produtoId" formControlName="produtoId" [disabled]="!podeAdicionarItens()">
+              @for (produto of produtos(); track produto.id) {
+                <option [value]="produto.id">{{ produto.codigo }} - {{ produto.descricao }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field field-sm">
+            <label for="quantidade">Quantidade</label>
+            <input
+              id="quantidade"
+              type="number"
+              min="1"
+              step="1"
+              formControlName="quantidade"
+              [disabled]="!podeAdicionarItens()"
+            />
+            @if (hasQuantidadeError()) {
+              <p class="field-error">Informe uma quantidade valida maior que zero.</p>
+            }
+          </div>
+
+          <button type="submit" class="btn-secondary" [disabled]="!podeAdicionarItens()">
+            @if (adicionandoItem()) {
+              Adicionando...
+            } @else {
+              Adicionar item
+            }
+          </button>
+        </form>
+      }
+    </section>
+  }
+</section>

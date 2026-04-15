@@ -1,0 +1,109 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: korp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-korp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-korp}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-korp} -d ${POSTGRES_DB:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate-estoque:
+    image: golang:1.26
+    container_name: korp-migrate-estoque
+    working_dir: /workspace
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ESTOQUE_DB_DSN: postgres://korp:korp@postgres:5432/estoque_db?sslmode=disable
+    volumes:
+      - ../Backend:/workspace
+    command:
+      [
+        "sh",
+        "-c",
+        "go run github.com/pressly/goose/v3/cmd/goose@latest -dir db/estoque/migrations postgres \"$$ESTOQUE_DB_DSN\" up"
+      ]
+
+  migrate-faturamento:
+    image: golang:1.26
+    container_name: korp-migrate-faturamento
+    working_dir: /workspace
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FATURAMENTO_DB_DSN: postgres://korp:korp@postgres:5432/faturamento_db?sslmode=disable
+    volumes:
+      - ../Backend:/workspace
+    command:
+      [
+        "sh",
+        "-c",
+        "go run github.com/pressly/goose/v3/cmd/goose@latest -dir db/faturamento/migrations postgres \"$$FATURAMENTO_DB_DSN\" up"
+      ]
+
+  estoque-service:
+    image: golang:1.26
+    container_name: korp-estoque-service
+    working_dir: /workspace/estoque-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate-estoque:
+        condition: service_completed_successfully
+    environment:
+      ESTOQUE_HTTP_PORT: "8081"
+      ESTOQUE_DB_DSN: postgres://korp:korp@postgres:5432/estoque_db?sslmode=disable
+      ALLOWED_ORIGINS: http://localhost:4200
+      RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-0}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1m}
+      ERROR_RESPONSE_MIN_DURATION: ${ERROR_RESPONSE_MIN_DURATION:-0ms}
+      SIMULATE_STOCK_FAILURE: ${SIMULATE_STOCK_FAILURE:-false}
+    volumes:
+      - ../Backend:/workspace
+    ports:
+      - "8081:8081"
+    command: ["go", "run", "./cmd/server"]
+
+  faturamento-service:
+    image: golang:1.26
+    container_name: korp-faturamento-service
+    working_dir: /workspace/faturamento-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate-faturamento:
+        condition: service_completed_successfully
+      estoque-service:
+        condition: service_started
+    environment:
+      FATURAMENTO_HTTP_PORT: "8082"
+      FATURAMENTO_DB_DSN: postgres://korp:korp@postgres:5432/faturamento_db?sslmode=disable
+      ESTOQUE_SERVICE_BASE_URL: http://estoque-service:8081
+      STOCK_SERVICE_TIMEOUT: ${STOCK_SERVICE_TIMEOUT:-5s}
+      ALLOWED_ORIGINS: http://localhost:4200
+      RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-0}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1m}
+      ERROR_RESPONSE_MIN_DURATION: ${ERROR_RESPONSE_MIN_DURATION:-0ms}
+    volumes:
+      - ../Backend:/workspace
+    ports:
+      - "8082:8082"
+    command: ["go", "run", "./cmd/server"]
+
+volumes:
+  postgres_data:
